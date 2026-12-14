@@ -55,4 +55,4 @@ bun audit
 | kin-nostr-relay | `deploy/v1/comments.js` |
 | Kinpage | `windows/internal/nostrcomments/web/comments.js` |
 
-独立组件源自 [Kinpage 评论客户端](https://github.com/puremixlab/kinpage/tree/002285f4dbc727c185791b2ebd7886179032a663/windows/internal/nostrcomments)。代码遵循 [MIT 许可](LICENSE)。
+独立组件源自 [Kinpage 评论客户端](https://github.com/eachroot/kinpage/tree/002285f4dbc727c185791b2ebd7886179032a663/windows/internal/nostrcomments)。代码遵循 [MIT 许可](LICENSE)。
