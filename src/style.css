@@ -1,0 +1,33 @@
+/* The widget owns only its own subtree. */
+.kinpage-comments {
+  --nc-bg:#fff; --nc-ink:#1e302a; --nc-muted:#53645e; --nc-line:#d8e0db;
+  --nc-accent:#245b45; --nc-button:#fff;
+  box-sizing:border-box; display:block; clear:both; max-width:46rem; margin:2rem auto;
+  color:var(--nc-ink); background:var(--nc-bg); padding:clamp(16px,3vw,28px);
+  border:1px solid var(--nc-line); border-radius:14px; text-align:start;
+  font:16px/1.55 system-ui,"PingFang SC","Microsoft YaHei UI",sans-serif;
+}
+.kinpage-comments[data-theme=dark] {
+  --nc-bg:#19221e; --nc-ink:#ecf2ed; --nc-muted:#b5c7bc; --nc-line:#46594f;
+  --nc-accent:#ace6c2; --nc-button:#10261a; color-scheme:dark;
+}
+.kinpage-comments [hidden] { display:none!important }
+.kinpage-comments h2 { line-height:1.4; font-family:inherit; font-size:1.3em; font-weight:600; margin:0 0 16px; color:inherit }
+.kinpage-comments ol { list-style:none; padding:0; margin:0 }
+.kinpage-comments li { padding-block:.8em; margin:0; border-top:1px solid var(--nc-line); list-style:none }
+.kinpage-comments li li { border:0; padding-bottom:0 }
+.kinpage-comments li > ol { margin-inline-start:1%; padding-inline-start:4%; border-inline-start:2px solid var(--nc-line) }
+.kinpage-comments li span { font:600 .85em ui-monospace,Consolas,monospace }
+.kinpage-comments time { display:inline-block; margin-inline-start:.7em; font-size:.8em; color:var(--nc-muted) }
+.kinpage-comments p { color:inherit; font:inherit; overflow-wrap:anywhere; white-space:pre-wrap; margin:.4em 0 }
+.kinpage-comments :is([data-comment-status],[data-relay-status],[data-no-comments],[data-reply-label],small) { color:var(--nc-muted); font-size:.875em }
+.kinpage-comments textarea { display:block; background:var(--nc-bg); font:inherit; color:inherit; border:1px solid var(--nc-line); border-radius:8px; box-sizing:border-box; width:100%; max-width:100%; resize:vertical; min-height:6em; margin:.5em 0; padding:.7em }
+.kinpage-comments button { display:inline-flex; align-items:center; background:transparent; color:var(--nc-accent); border:none; cursor:pointer; min-height:36px; padding:4px 0; line-height:1.3; font-family:inherit; font-size:.9em; font-weight:600 }
+.kinpage-comments [type=submit] { background:var(--nc-accent); color:var(--nc-button); border-radius:8px; padding:10px 16px; margin-inline-end:.8em }
+.kinpage-comments button:hover { text-decoration:underline }
+.kinpage-comments button:disabled { opacity:.6; cursor:wait }
+.kinpage-comments form { display:block; margin:1.2rem 0 0 }
+.kinpage-comments label { display:block; color:inherit; font:inherit; font-weight:500 }
+.kinpage-comments small { display:block; margin-block:.6em }
+.kinpage-comments a { display:inline; color:var(--nc-accent); text-decoration:underline }
+.kinpage-comments :focus-visible { outline:2px solid var(--nc-accent); outline-offset:3px }
