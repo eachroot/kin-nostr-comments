@@ -4,6 +4,8 @@ The standalone web component for [KinTalk](https://github.com/eachroot/kintalk).
 
 [Live demo and setup](https://comments.ethna.me/#guide) · [Single-file build](https://comments.ethna.me/v1/comments.js)
 
+[KinTalk](https://kintalk.eachroot.org/) 与网页组件 KinTalk-kit 共用产品入口。`kintalk.eachroot.com` 预留给站主管理。嵌入脚本和 Nostr 中继继续使用 `comments.ethna.me`，读者无需登录管理服务。
+
 ## 一行接入
 
 把这行放在 HTTPS 文章模板正文之后，每页一次。可在 [示例文章](example/index.html) 查看完整结构。
