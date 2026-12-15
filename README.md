@@ -1,6 +1,8 @@
-# kin-nostr-comments
+# KinTalk-kit
 
-A standalone Nostr comment widget for static articles. [Live demo and setup](https://comments.ethna.me/#guide) · [Single-file build](https://comments.ethna.me/v1/comments.js)
+The standalone web component for [KinTalk](https://github.com/eachroot/kintalk). Add signed Nostr comments and replies to a static article with one script.
+
+[Live demo and setup](https://comments.ethna.me/#guide) · [Single-file build](https://comments.ethna.me/v1/comments.js)
 
 ## 一行接入
 
@@ -33,9 +35,9 @@ A standalone Nostr comment widget for static articles. [Live demo and setup](htt
 
 v1 对普通 URL 使用浏览器 URL 序列化，协议统一为 HTTPS，移除查询参数和片段。已有小写 UUID 目录直接沿用。其余路径根据规范 URL 的 SHA-256 前 16 字节设置 UUIDv8 版本与变体位，拼接为 `https://原主机/.well-known/nostr-comments/<uuid>/`。它仅作为 Nostr 讨论标识，站点不需要发布这个文件。路径大小写和结尾斜杠有意义。如果使用查询参数或片段区分文章，请提供逐篇独立的 canonical 或显式标识。切换域名时保留原 canonical 或旧讨论标识。
 
-## Kinpage
+## KinPage
 
-Kinpage 的发布器使用相同的本地 JS，并预渲染已批准的评论。组件读取 `data-comment-config`，沿用原主题、已选中继、归档和隐藏列表。已使用发布器的站点无需额外添加脚本。Kinpin 的旧版评论属于另一套数据，组件不导入旧留言。
+KinPage 的发布器使用相同的本地 JS，并预渲染已批准的评论。组件读取 `data-comment-config`，沿用原主题、已选中继、归档和隐藏列表。已使用发布器的站点无需额外添加脚本。KinPin 的旧版评论属于另一套数据，组件不导入旧留言。
 
 ## 构建与验证
 
@@ -52,7 +54,7 @@ bun audit
 
 | 项目 | 文件路径 |
 | --- | --- |
-| kin-nostr-relay | `deploy/v1/comments.js` |
-| Kinpage | `windows/internal/nostrcomments/web/comments.js` |
+| [KinTalk](https://github.com/eachroot/kintalk) | `deploy/v1/comments.js` |
+| [KinPage](https://github.com/eachroot/kinpage) | `windows/internal/nostrcomments/web/comments.js` |
 
-独立组件源自 [Kinpage 评论客户端](https://github.com/eachroot/kinpage/tree/002285f4dbc727c185791b2ebd7886179032a663/windows/internal/nostrcomments)。代码遵循 [MIT 许可](LICENSE)。
+独立组件源自 [KinPage 评论客户端](https://github.com/eachroot/kinpage/tree/002285f4dbc727c185791b2ebd7886179032a663/windows/internal/nostrcomments)。代码遵循 [MIT 许可](LICENSE)。

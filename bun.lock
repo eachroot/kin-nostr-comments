@@ -3,7 +3,7 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "kin-nostr-comments",
+      "name": "@eachroot/kintalk-kit",
       "dependencies": {
         "@noble/curves": "2.5.0",
       },
