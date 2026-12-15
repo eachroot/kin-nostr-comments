@@ -2,9 +2,9 @@
 
 The standalone web component for [KinTalk](https://github.com/eachroot/kintalk). Add signed Nostr comments and replies to a static article with one script.
 
-[Live demo and setup](https://comments.ethna.me/#guide) · [Single-file build](https://comments.ethna.me/v1/comments.js)
+[Live demo](https://kintalk.eachroot.org/#demo) · [Setup guide](https://kintalk.eachroot.org/#guide) · [Single-file build](https://comments.ethna.me/v1/comments.js)
 
-[KinTalk](https://kintalk.eachroot.org/) 与网页组件 KinTalk-kit 共用产品入口。`kintalk.eachroot.com` 预留给站主管理。嵌入脚本和 Nostr 中继继续使用 `comments.ethna.me`，读者无需登录管理服务。
+[KinTalk](https://kintalk.eachroot.org/zh/) 与网页组件 KinTalk-kit 共用产品入口。`kintalk.eachroot.com` 预留给站主管理。嵌入脚本和 Nostr 中继继续使用 `comments.ethna.me`，读者无需登录管理服务。
 
 ## 一行接入
 
