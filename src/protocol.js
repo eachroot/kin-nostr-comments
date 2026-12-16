@@ -1,6 +1,6 @@
 import { schnorr } from "@noble/curves/secp256k1.js";
 
-export const DEFAULT_RELAY = "wss://comments.ethna.me/";
+export const DEFAULT_RELAY = "wss://kintalk.eachroot.com/";
 const uuidEnd = /\/[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\/$/;
 const hexID = /^[a-f0-9]{64}$/;
 const utf8 = new TextEncoder();

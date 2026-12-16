@@ -7,8 +7,8 @@ import { chromium } from "playwright-core";
 import { schnorr } from "@noble/curves/secp256k1.js";
 
 const bundle = readFileSync(new URL("../dist/comments.js", import.meta.url));
-const asset = "https://comments.ethna.me/v1/comments.js";
-const relay = "wss://comments.ethna.me/";
+const asset = "https://cdn.eachroot.com/kintalk/v1/comments.js";
+const relay = "wss://kintalk.eachroot.com/";
 const article = "https://blog.example/notes/ordinary-slug/";
 const explicitTopic = "https://blog.example/6b1a80a5-298e-4d4e-9588-016afb98fe3c/";
 const localAsset = "https://blog.example/kinpage-plugins/nostr-comments/comments.js";
