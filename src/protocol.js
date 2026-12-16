@@ -46,6 +46,16 @@ export function commentTags(topic, relay, parent) {
 
 export const tag = (event, name) => event.tags.find(t => t[0] === name)?.[1];
 
+function eventHash({ pubkey, created_at, tags, content }) {
+  return digest(JSON.stringify([0, pubkey, created_at, 1111, tags, content]));
+}
+
+export async function signGuest({ created_at, tags, content }, secret) {
+  const event = { kind: 1111, pubkey: toHex(schnorr.getPublicKey(secret)), created_at, tags, content };
+  const message = await eventHash(event);
+  return { ...event, id: toHex(message), sig: toHex(schnorr.sign(message, secret)) };
+}
+
 export async function validEvent(event, topic) {
   if (!event || event.kind !== 1111 || typeof event.id !== "string" || typeof event.pubkey !== "string" ||
       typeof event.sig !== "string" || !hexID.test(event.id) || !hexID.test(event.pubkey) ||
@@ -63,6 +73,6 @@ export async function validEvent(event, topic) {
     if (tags.size !== 5 || !hexID.test(tag(event, "e")) || !hexID.test(tag(event, "p")) ||
         (tags.get("e")[3] && tags.get("e")[3] !== tag(event, "p"))) return false;
   } else if (tags.size !== 4 || tag(event, "k") !== "web" || tag(event, "i") !== topic) return false;
-  const message = await digest(JSON.stringify([0, event.pubkey, event.created_at, 1111, event.tags, event.content]));
+  const message = await eventHash(event);
   return toHex(message) === event.id && schnorr.verify(fromHex(event.sig), message, fromHex(event.pubkey));
 }
