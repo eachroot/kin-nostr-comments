@@ -5,7 +5,7 @@ import { articleTopic, checkTopic, parseRelay, commentTags, validEvent } from ".
 
 const canonical = "https://example.org/posts/hello/";
 const topic = "https://example.org/.well-known/nostr-comments/ed724bcb-1fb0-84e6-bde5-b6eaa8eada50/";
-const relay = "wss://comments.ethna.me/";
+const relay = "wss://kintalk.eachroot.com/";
 function sign(tags, content = "Test comment") {
   const { secretKey, publicKey } = schnorr.keygen();
   const pubkey = Buffer.from(publicKey).toString("hex");
