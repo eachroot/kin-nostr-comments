@@ -1,10 +1,8 @@
-# KinTalk-kit
+# KinTalk-kit · 网页评论组件
 
-The standalone web component for [KinTalk](https://github.com/eachroot/kintalk). Add signed Nostr comments and replies to a static article with one script.
+KinTalk-kit adds [KinTalk](https://github.com/eachroot/kintalk) comments to static websites with one script. Both projects are part of [EachRoot](https://github.com/eachroot). [Live demo](https://kintalk.eachroot.org/#demo) · [Setup guide](https://kintalk.eachroot.org/#guide) · [Single-file build](https://cdn.eachroot.com/kintalk/v1/comments.js)
 
-[Live demo](https://kintalk.eachroot.org/#demo) · [Setup guide](https://kintalk.eachroot.org/#guide) · [Single-file build](https://cdn.eachroot.com/kintalk/v1/comments.js)
-
-[KinTalk](https://kintalk.eachroot.org/zh/) 与网页组件 KinTalk-kit 共用产品入口。组件从 `cdn.eachroot.com` 加载，Nostr 中继使用 `wss://kintalk.eachroot.com/`，读者无需登录管理服务。
+KinTalk-kit 是 EachRoot（森邻）为 KinTalk（邻语）提供的开源网页评论组件。它可以独立嵌入静态网站，默认连接 [KinTalk](https://github.com/eachroot/kintalk)，也支持自建中继。
 
 ## 一行接入
 
@@ -15,6 +13,19 @@ The standalone web component for [KinTalk](https://github.com/eachroot/kintalk).
 ```
 
 组件包含界面、样式和签名验证。读者直接从中继读取公开讨论。留言与回复需在支持 [NIP-07](https://github.com/nostr-protocol/nips/blob/master/07.md) 的浏览器签名器中确认。不要把私钥写入网页。网页无需托管 API 或保存读者凭据。
+
+## 接入地址
+
+[KinTalk 官网](https://kintalk.eachroot.org/zh/) 提供中英文接入指南和在线演示。
+
+| 用途 | 地址 | 说明 |
+| --- | --- | --- |
+| KinTalk 接入指南 | [kintalk.eachroot.org](https://kintalk.eachroot.org/zh/#guide) | 演示保留原讨论标识 |
+| 托管脚本 | `https://cdn.eachroot.com/kintalk/v1/comments.js` | 第三方网页可直接引用 |
+| NIP-11 查询 | `https://kintalk.eachroot.com/` | 请求头使用 `Accept: application/nostr+json` |
+| Nostr 评论读写 | `wss://kintalk.eachroot.com/` | 可选择自建中继 |
+
+只更换脚本来源时，保留文章的[讨论标识](#文章标识)和中继地址。使用 CSP 的站点在切换时更新 `script-src`，`connect-src` 继续允许所选中继。
 
 ## 可选配置
 
@@ -29,7 +40,7 @@ The standalone web component for [KinTalk](https://github.com/eachroot/kintalk).
 - 未指定容器时，组件出现在脚本所在位置。在 head 中加载时，依次查找 article、main 或 body 并附加到末尾。
 - 默认使用 `wss://kintalk.eachroot.com/`。自定义中继需接受 NIP-22 网页留言和回复，支持 `kind:1111` 和大写 `#I` 订阅。不同中继不会自动复制历史。
 - `data-theme` 可选 `auto`、`dark`、`light`。默认跟随系统。语言默认跟随页面或浏览器，可用 `data-lang="en"` 或 `data-lang="zh-CN"` 固定。
-- 选填 `data-topic` 可沿用已有的 HTTPS 讨论标识。例如 `https://example.org/posts/6b1a80a5-298e-4d4e-9588-016afb98fe3c/`。每篇文章使用不同标识。迁移时可从旧页面的 `document.querySelector('[data-kinpage-comments]').dataset.topic` 取得原值。
+- 选填 `data-topic` 可沿用已有的 HTTPS 讨论标识。例如 `https://example.org/posts/6b1a80a5-298e-4d4e-9588-016afb98fe3c/`。每篇文章使用不同标识。迁移时可从旧页面的 `document.querySelector('[data-kintalk-comments]').dataset.topic` 取得原值。
 
 ## 文章标识
 
@@ -39,7 +50,7 @@ v1 对普通 URL 使用浏览器 URL 序列化，协议统一为 HTTPS，移除�
 
 ## KinPage
 
-KinPage 的发布器使用相同的本地 JS，并预渲染已批准的评论。组件读取 `data-comment-config`，沿用原主题、已选中继、归档和隐藏列表。已使用发布器的站点无需额外添加脚本。KinPin 的旧版评论属于另一套数据，组件不导入旧留言。
+KinPage 发布时将 KinTalk-kit 脚本放在站点的 `kinpage-plugins/kintalk/comments.js`，并预渲染已批准的评论。文章页从本站加载脚本，无需访问公共 CDN。组件读取 `data-comment-config`，沿用原主题、已选中继、归档和隐藏列表。已使用发布器的站点无需额外添加脚本。
 
 ## 构建与验证
 
@@ -56,7 +67,7 @@ bun audit
 
 | 项目 | 文件路径 |
 | --- | --- |
-| [KinTalk](https://github.com/eachroot/kintalk) | `deploy/v1/comments.js` |
-| [KinPage](https://github.com/eachroot/kinpage) | `windows/internal/nostrcomments/web/comments.js` |
+| KinTalk（`kintalk`） | `deploy/v1/comments.js` |
+| KinPage | `windows/internal/nostrcomments/web/comments.js` |
 
 独立组件源自 [KinPage 评论客户端](https://github.com/eachroot/kinpage/tree/002285f4dbc727c185791b2ebd7886179032a663/windows/internal/nostrcomments)。代码遵循 [MIT 许可](LICENSE)。

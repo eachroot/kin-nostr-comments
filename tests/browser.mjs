@@ -11,7 +11,7 @@ const asset = "https://cdn.eachroot.com/kintalk/v1/comments.js";
 const relay = "wss://kintalk.eachroot.com/";
 const article = "https://blog.example/notes/ordinary-slug/";
 const explicitTopic = "https://blog.example/6b1a80a5-298e-4d4e-9588-016afb98fe3c/";
-const localAsset = "https://blog.example/kinpage-plugins/nostr-comments/comments.js";
+const localAsset = "https://blog.example/kinpage-plugins/kintalk/comments.js";
 const records = new Map();
 const listeners = new Map();
 const writes = [];
@@ -104,7 +104,7 @@ function staticPage({ attrs, canonical, before = "", after = "", head = false })
 function publishedPage(approved, hidden) {
   const config = { version: 1, topic: explicitTopic, relay, archive: [approved], hidden: [hidden.id] };
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"></head><body>
-    <article><section class="kinpage-comments" id="nostr-comments" data-kinpage-comments>
+    <article><section class="kintalk-comments" id="nostr-comments" data-kintalk-comments>
       <h2>Comments</h2><ol data-comments><li data-event-id="${approved.id}">Approved comment</li></ol>
       <p data-no-comments hidden></p><p data-relay-status></p>
       <form hidden>
@@ -115,7 +115,7 @@ function publishedPage(approved, hidden) {
       <p data-comment-status></p>
       <script type="application/json" data-comment-config>${JSON.stringify(config).replaceAll("<", "\\u003c")}</script>
     </section></article>
-    <script defer src="../kinpage-plugins/nostr-comments/comments.js"></script>
+    <script defer src="../kinpage-plugins/kintalk/comments.js"></script>
   </body></html>`;
 }
 
@@ -153,7 +153,7 @@ async function reader(url, options = {}) {
   page.setDefaultTimeout(7000);
   page.on("pageerror", err => errors.push(err));
   await page.goto(url);
-  const panel = page.locator("section[data-kinpage-comments]");
+  const panel = page.locator("section[data-kintalk-comments]");
   await panel.locator("[data-no-comments]:visible, [data-reply]:visible").first().waitFor();
   assert.equal(await panel.count(), 1);
   assert.equal(subscriptions.length, 1);
@@ -211,7 +211,7 @@ async function conversation() {
     assert(await item.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "mobile overflow");
   }
   await first.page.emulateMedia({ colorScheme: "dark" });
-  await first.page.waitForFunction(() => document.querySelector("[data-kinpage-comments]").dataset.theme === "dark");
+  await first.page.waitForFunction(() => document.querySelector("[data-kintalk-comments]").dataset.theme === "dark");
   await first.page.evaluate(() => { document.documentElement.lang = "en"; });
   await first.panel.locator("h2", { hasText: "Comments" }).waitFor();
   assert.equal(await first.panel.locator("[data-reply]").first().textContent(), "Reply");
@@ -239,7 +239,7 @@ async function configuration(topic) {
   assert.equal(custom.address, "wss://secondary.example/nostr");
   assert.equal(await custom.panel.getAttribute("data-theme"), "light");
   assert.equal(await custom.rows.count(), 0);
-  assert.equal(await custom.page.locator("#nostr-comments > section[data-kinpage-comments]").count(), 1);
+  assert.equal(await custom.page.locator("#nostr-comments > section[data-kintalk-comments]").count(), 1);
   await custom.close();
 
   const explicit = await reader(article, { attrs: 'data-topic="' + explicitTopic + '"', badSigner: true });
@@ -252,7 +252,7 @@ async function configuration(topic) {
   const duplicate = await reader("https://blog.example/duplicate/", { after: embed() });
   await duplicate.close();
   const head = await reader("https://blog.example/head/", { head: true });
-  assert.equal(await head.page.locator("article section[data-kinpage-comments]").count(), 1);
+  assert.equal(await head.page.locator("article section[data-kintalk-comments]").count(), 1);
   await head.close();
   console.log("PASS canonical URL, explicit topic, missing/invalid signer, relay override, duplicate and head loading");
 }
