@@ -64,13 +64,21 @@ function publish(event, ws) {
   }
 }
 
-function attachRelay(ws, subscriptions) {
+function attachRelay(ws, subscriptions, options) {
+  let declined;
   ws.onClose(() => listeners.delete(ws));
   ws.onMessage(raw => {
     try {
       const [op, id, filter] = JSON.parse(raw);
       if (op === "CLOSE") return void listeners.delete(ws);
-      if (op === "EVENT") return publish(id, ws);
+      if (op === "EVENT") {
+        if (options.declineOnce && !declined) {
+          declined = id;
+          return ws.send(JSON.stringify(["OK", id.id, false, "test"]));
+        }
+        if (declined) assert.deepEqual(id, declined);
+        return publish(id, ws);
+      }
       assert.equal(op, "REQ");
       assert.deepEqual(filter.kinds, [1111]);
       assert.equal(filter["#I"].length, 1);
@@ -140,7 +148,10 @@ async function reader(url, options = {}) {
   await context.route("**/*", route => {
     const request = route.request();
     if (request.isNavigationRequest()) {
-      return route.fulfill({ contentType: "text/html; charset=utf-8", body: options.page || staticPage(options) });
+      return route.fulfill({
+        contentType: "text/html; charset=utf-8", body: options.page || staticPage(options),
+        headers: options.sandbox ? { "content-security-policy": "sandbox allow-scripts allow-forms" } : {},
+      });
     }
     resources.push(request.url());
     if (request.url() === asset || request.url() === localAsset) {
@@ -148,7 +159,7 @@ async function reader(url, options = {}) {
     }
     return route.abort();
   });
-  await context.routeWebSocket(/.*/, ws => attachRelay(ws, subscriptions));
+  await context.routeWebSocket(/.*/, ws => attachRelay(ws, subscriptions, options));
   const page = await context.newPage();
   page.setDefaultTimeout(7000);
   page.on("pageerror", err => errors.push(err));
@@ -182,6 +193,7 @@ async function conversation() {
   assert.equal(first.address, relay);
   assert.equal(await first.panel.getAttribute("data-theme"), "light");
   assert.equal(await second.panel.getAttribute("data-theme"), "dark");
+  for (const item of [first, second]) await item.panel.locator("[data-identity]").selectOption("nostr");
   assert.equal(await first.panel.locator("[type=submit]").textContent(), "签名并发送");
   assert.equal(await second.panel.locator("[type=submit]").textContent(), "Sign and send");
 
@@ -227,6 +239,7 @@ async function configuration(topic) {
   });
   assert.equal(alias.topic, topic);
   await alias.panel.locator("[data-comments] li li").first().waitFor();
+  await alias.panel.locator("[data-identity]").selectOption("nostr");
   await alias.post("No signer");
   await alias.panel.locator("[data-comment-status]", { hasText: "NIP-07" }).waitFor();
   await alias.close();
@@ -244,6 +257,7 @@ async function configuration(topic) {
 
   const explicit = await reader(article, { attrs: 'data-topic="' + explicitTopic + '"', badSigner: true });
   assert.equal(explicit.topic, explicitTopic);
+  await explicit.panel.locator("[data-identity]").selectOption("nostr");
   await explicit.post("Bad signature");
   await explicit.panel.locator("[data-comment-status]", { hasText: /签名/ }).waitFor();
   assert.equal(writes.length, 2);
@@ -280,12 +294,142 @@ async function publisher() {
   console.log("PASS local script, pre-rendered archive, hidden events and reply to archived comment");
 }
 
+async function failuresAndRetry() {
+  const target = "https://guest.example/recovery/";
+  const blocked = await reader(target, { noSigner: true });
+  await blocked.post("Keep this identity");
+  await blocked.panel.getByText("Keep this identity", { exact: true }).waitFor();
+  const saved = writes.length;
+  const checked = await blocked.page.evaluate(async () => {
+    const open = indexedDB.open("kintalk-guest");
+    await new Promise((resolve, reject) => { open.onsuccess = resolve; open.onerror = reject; });
+    const db = open.result;
+    const tx = db.transaction("identities", "readwrite");
+    const store = tx.objectStore("identities");
+    const req = store.get(location.origin);
+    let wrapped = false;
+    req.onsuccess = () => {
+      const { key, ciphertext, iv } = req.result;
+      wrapped = key instanceof CryptoKey && !key.extractable && ciphertext.byteLength === 48 && iv.byteLength === 12;
+      store.put({ key, iv, ciphertext: new Uint8Array(48).buffer }, location.origin);
+    };
+    await new Promise((resolve, reject) => { tx.oncomplete = resolve; tx.onabort = reject; });
+    db.close();
+    return wrapped;
+  });
+  assert(checked);
+  await blocked.post("Keep this draft");
+  await blocked.panel.locator("[data-temporary]:visible").waitFor();
+  assert.equal(writes.length, saved);
+  assert.equal(await blocked.panel.locator("textarea").inputValue(), "Keep this draft");
+  await blocked.close();
+
+  const item = await reader(target, { noSigner: true, declineOnce: true });
+  await item.post("Retry once");
+  const retry = item.panel.locator("[type=submit]");
+  await item.panel.getByText("重试发送", { exact: true }).waitFor();
+  assert(await item.panel.locator("[data-identity]").isDisabled());
+  assert(await item.panel.locator("textarea").evaluate(e => e.readOnly));
+  await retry.click();
+  await item.panel.getByText("Retry once", { exact: true }).waitFor();
+  assert.equal(writes.length, saved + 1);
+  assert.equal(await item.panel.locator("textarea").inputValue(), "");
+  assert(!(await item.panel.locator("[data-identity]").isDisabled()));
+  await item.close();
+  console.log("PASS non-exportable wrapping key, corrupt storage, retained drafts and same-event retry");
+}
+
+async function guests() {
+  const url = "https://guest.example/first/";
+  const guest = await reader(url, { noSigner: true, width: 320 });
+  const { page, panel } = guest;
+  const mode = panel.locator("[data-identity]");
+  const databases = () => page.evaluate(async () => (await indexedDB.databases()).length);
+  assert.equal(await databases(), 0, "reading must not create an identity");
+  assert.equal(await mode.inputValue(), "guest");
+  const sent = async (p, text) => {
+    await p.locator("textarea").fill(text);
+    await p.locator("[type=submit]").click();
+    await p.locator("[data-comments]").getByText(text, { exact: true }).first().waitFor();
+    return writes.find(e => e.content === text);
+  };
+  const other = await page.context().newPage();
+  await other.goto(url);
+  await other.locator("[data-no-comments]:visible").waitFor();
+  const [first, concurrent] = await Promise.all([
+    sent(panel, "First guest"), sent(other.locator("[data-kintalk-comments]"), "Concurrent guest"),
+  ]);
+  assert.equal(first.pubkey, concurrent.pubkey, "concurrent tabs must agree on first use");
+  assert.deepEqual(Object.keys(first).sort(), ["content","created_at","id","kind","pubkey","sig","tags"]);
+  await other.close();
+  assert.equal(await databases(), 1);
+  assert(await page.evaluate(() => !localStorage.length && !sessionStorage.length));
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.reload();
+  await panel.locator('[data-reply="' + first.id + '"]').click();
+  const reply = await sent(panel, "Guest reply");
+  assert.equal(reply.pubkey, first.pubkey);
+  assert.equal(tag(reply, "e"), first.id);
+  await page.goto("https://guest.example/another/");
+  const sibling = await sent(panel, "Another article");
+  assert.equal(sibling.pubkey, first.pubkey);
+  await page.goto("https://second.example/first/");
+  const foreign = await sent(panel, "Another host");
+  assert.notEqual(foreign.pubkey, first.pubkey);
+  await page.goto(url);
+  await page.evaluate(async () => {
+    for (const db of await indexedDB.databases()) {
+      await new Promise((resolve, reject) => {
+        const req = indexedDB.deleteDatabase(db.name);
+        req.onsuccess = resolve;
+        req.onerror = reject;
+      });
+    }
+  });
+  await page.reload();
+  const afterClear = await sent(panel, "New identity after clearing data");
+  assert.notEqual(afterClear.pubkey, first.pubkey);
+  await guest.close();
+
+  const sandbox = await reader(url, { noSigner: true, sandbox: true, width: 320 });
+  const before = writes.length;
+  await sandbox.post("Use only for this page");
+  await sandbox.panel.locator("[data-temporary]:visible").waitFor();
+  assert.equal(writes.length, before, "storage failure must not silently change identities");
+  assert.equal(await sandbox.panel.locator("textarea").inputValue(), "Use only for this page");
+  await sandbox.panel.locator("[data-temporary]").click();
+  assert.equal(writes.length, before);
+  const one = await sent(sandbox.panel, "Use only for this page");
+  const two = await sent(sandbox.panel, "Still temporary");
+  assert.equal(one.pubkey, two.pubkey);
+  await sandbox.page.reload();
+  await sandbox.panel.locator("[data-reply]").first().waitFor();
+  await sandbox.post("New temporary");
+  await sandbox.panel.locator("[data-temporary]").click();
+  const three = await sent(sandbox.panel, "New temporary");
+  assert.notEqual(three.pubkey, one.pubkey);
+  await sandbox.close();
+
+  const both = await reader(url, { width: 375 });
+  const local = await sent(both.panel, "Default even with extension");
+  await both.panel.locator("[data-identity]").selectOption("nostr");
+  const external = await sent(both.panel, "Explicit extension");
+  assert.notEqual(local.pubkey, external.pubkey);
+  await both.panel.locator("[data-identity]").selectOption("guest");
+  const again = await sent(both.panel, "Back to guest");
+  assert.equal(local.pubkey, again.pubkey);
+  await both.close();
+  console.log("PASS guest signing, concurrent tabs, reload, replies, site isolation, clearing data, temporary mode and signer switch");
+}
+
 const chrome = process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: "chrome" };
 const browser = await chromium.launch({ ...chrome, headless: true });
 try {
   const topic = await conversation();
   await configuration(topic);
   await publisher();
+  await guests();
+  await failuresAndRetry();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

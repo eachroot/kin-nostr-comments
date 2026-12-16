@@ -57,7 +57,17 @@ const labels = {
   submit: ["Sign and send", "签名并发送"],
   retry: ["Retry sending", "重试发送"],
   alternate: ["Open the HTTPS article to comment", "在 HTTPS 文章页留言"],
-  notice: ["Comments are public. To post, use a Nostr browser signer (NIP-07).", "评论公开可见。发送时需使用支持 NIP-07 的 Nostr 浏览器签名器。"],
+  identity: ["Post as", "评论身份"],
+  guest: ["Guest", "访客"],
+  nostr: ["Nostr signer", "Nostr 签名器"],
+  temporary: ["Temporary guest", "临时访客"],
+  useTemporary: ["Use a temporary guest for this page", "仅本页使用临时访客身份"],
+  send: ["Post comment", "发表评论"],
+  sendReply: ["Post reply", "发表回复"],
+  guestInfo: ["Comments are public. Your guest identity stays in this browser for this site. Clearing site data removes it.", "评论公开可见。访客身份保存在此浏览器的本站数据中，清除后将失去该身份。"],
+  temporaryInfo: ["Comments are public. This guest identity lasts until you reload or leave this page.", "评论公开可见。刷新或离开本页后，临时访客身份将失效。"],
+  nostrInfo: ["Comments are public. Review the message in your Nostr signer before approving it.", "评论公开可见。请在 Nostr 签名器中核对内容后再确认。"],
+  storage: ["Your guest identity could not be saved or accessed. Nothing was sent. Choose a temporary guest or a Nostr signer, then send again.", "无法保存或读取访客身份，评论尚未发送。可选择临时访客或 Nostr 签名器后重新发送。"],
   connecting: ["Connecting to the relay…", "正在连接中继…"],
   online: ["Relay connected", "已连接中继"],
   denied: ["The relay declined this subscription.", "中继拒绝了这次订阅。"],
@@ -84,14 +94,30 @@ export function translator(script) {
   };
 }
 
+export function addIdentity(form) {
+  const field = document.createElement("label");
+  field.className = "kintalk-identity";
+  field.innerHTML = '<span data-identity-label></span><select data-identity>' +
+    '<option value="guest"></option><option value="nostr"></option>' +
+    '<option value="temporary" hidden></option></select>';
+  form.querySelector("label").after(field);
+  const info = document.createElement("small");
+  info.dataset.identityInfo = "";
+  const temporary = document.createElement("button");
+  temporary.type = "button";
+  temporary.dataset.temporary = "";
+  temporary.hidden = true;
+  field.after(info, temporary);
+  return { mode: field.querySelector("select"), info, temporary };
+}
+
 export function localize(region, script, t, update) {
   const find = selector => region.querySelector(selector);
   const label = find("label");
   const caption = document.createTextNode("");
   for (const node of [...label.childNodes]) if (node.nodeType === Node.TEXT_NODE) node.remove();
   label.prepend(caption);
-  const notice = document.createElement("small");
-  label.after(notice);
+  const mode = find("[data-identity]");
   function apply() {
     find("h2").textContent = t("heading");
     find("[data-no-comments]").textContent = t("empty");
@@ -100,7 +126,9 @@ export function localize(region, script, t, update) {
     const link = find("[data-comment-alternate] a");
     if (link) link.textContent = t("alternate");
     caption.data = t("comment");
-    notice.textContent = t("notice");
+    find("[data-identity-label]").textContent = t("identity");
+    for (const option of mode.options) option.textContent = t(option.value);
+    find("[data-temporary]").textContent = t("useTemporary");
     for (const button of region.querySelectorAll("[data-reply]")) button.textContent = t("reply");
     update();
   }

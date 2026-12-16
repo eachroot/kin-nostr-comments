@@ -28,6 +28,9 @@
 .kintalk-comments button:disabled { opacity:.6; cursor:wait }
 .kintalk-comments form { display:block; margin:1.2rem 0 0 }
 .kintalk-comments label { display:block; color:inherit; font:inherit; font-weight:500 }
+.kintalk-comments label.kintalk-identity { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin-block:.75em }
+.kintalk-comments [data-identity] { box-sizing:border-box; max-width:100%; min-height:40px; border-radius:8px; border:1px solid var(--nc-line); color:var(--nc-ink); background-color:var(--nc-bg); font:inherit; padding:6px 10px; cursor:pointer }
+.kintalk-comments [data-temporary] { display:block; text-align:start; text-decoration:underline; margin-block:6px 12px }
 .kintalk-comments small { display:block; margin-block:.6em }
 .kintalk-comments a { display:inline; color:var(--nc-accent); text-decoration:underline }
 .kintalk-comments :focus-visible { outline:2px solid var(--nc-accent); outline-offset:3px }
