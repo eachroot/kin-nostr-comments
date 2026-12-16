@@ -1,12 +1,12 @@
 import css from "./style.css" with { type: "text" };
 
 export function panel(script) {
-  let region = document.querySelector("[data-kinpage-comments]");
+  let region = document.querySelector("[data-kintalk-comments]");
   if (region) return region;
 
   region = document.createElement("section");
-  region.className = "kinpage-comments";
-  region.setAttribute("data-kinpage-comments", "");
+  region.className = "kintalk-comments";
+  region.setAttribute("data-kintalk-comments", "");
   region.setAttribute("aria-labelledby", "nostr-comments-title");
   // Only this constant skeleton is HTML. All site, relay and reader text uses textContent.
   region.innerHTML = `

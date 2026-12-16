@@ -1,4 +1,4 @@
-// Adapted from Kinpage's article comments client (MIT).
+// Adapted from KinPage's article comments client (MIT).
 import { tag, commentTags, validEvent } from "./protocol.js";
 import { localize } from "./panel.js";
 
