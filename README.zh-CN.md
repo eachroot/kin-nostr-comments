@@ -52,6 +52,8 @@
 | NIP-11 查询 | `https://kintalk.eachroot.com/`，请求头使用 `Accept: application/nostr+json` |
 | 默认评论读写中继 | `wss://kintalk.eachroot.com/` |
 
+只更换脚本来源时，保留原中继和[文章标识](#文章标识)，读者就能继续看到之前的讨论。
+
 ### 可选配置
 
 下载 [comments.js](https://cdn.eachroot.com/kintalk/v1/comments.js) 放在网站的 `/assets/` 目录，用下面的代码**替换**前面的一行脚本。获取实时评论仍然需要联网。
@@ -70,7 +72,7 @@
 
 ## 文章标识
 
-只更换脚本来源时，保留原中继和文章标识。迁移域名前，打开旧文章，等评论区出现后，在浏览器控制台读取原标识。
+迁移域名前，打开旧文章，等评论区出现后，在浏览器控制台读取原标识。
 
 ```js
 document.querySelector('[data-kintalk-comments]').dataset.topic
